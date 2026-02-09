@@ -1,0 +1,2281 @@
+# Esports Market BD Detailed Plan
+
+## 1. PROJECT OVERVIEW
+
+**Platform Name:** Esports Market BD
+**Tagline:** "Connect. Compete. Conquer." or "Bangladesh's Premier Esports Hub"
+**Platform Type:** Progressive Web App (PWA)
+**Target Audience:** Bangladeshi esports players, teams, coaches, and managers
+**Primary Languages:** English & Bangla (bilingual support)
+
+---
+
+## 2. BRANDING & DESIGN SYSTEM
+
+### 2.1 Brand Identity
+
+**Logo Concept:**
+- Modern, aggressive esports aesthetic
+- Incorporate BD elements (maybe subtle Bengal tiger or national symbol)
+- Sharp, angular typography
+- Icon-based logo for favicon and app icon
+
+**Brand Values:**
+- Trust & Safety (through agreements)
+- Community-driven
+- Competitive excellence
+- Transparency (market insights)
+
+### 2.2 Color Palette
+
+**Primary Colors:**
+- **Neon Green:** #00FF87 (Main brand color, CTAs, highlights)
+- **Dark Green:** #0A3D2C (Buttons, accents)
+- **Electric Red:** #FF0844 (Alerts, notifications, limited accents)
+- **Deep Dark:** #0A0E27 (Primary background)
+- **Slightly Lighter Dark:** #151932 (Card backgrounds)
+- **Near Black:** #0D1117 (Sections, dividers)
+
+**Supporting Colors:**
+- **White:** #FFFFFF (Text, icons)
+- **Light Gray:** #A0AEC0 (Secondary text)
+- **Dark Gray:** #2D3748 (Borders, disabled states)
+- **Success Green:** #10B981 (Verified badges, success states)
+- **Warning Yellow:** #F59E0B (Pending states)
+
+### 2.3 Typography
+
+**Primary Font:** 
+- **Headings:** "Orbitron" or "Rajdhani" (futuristic, gaming vibe)
+- **Body Text:** "Inter" or "Space Grotesk" (clean, readable)
+- **Accent/Numbers:** "JetBrains Mono" (stats, gaming data)
+
+**Font Sizes:**
+- H1: 48px (Hero titles)
+- H2: 36px (Section headers)
+- H3: 28px (Card titles)
+- H4: 22px (Subsections)
+- Body: 16px (Regular text)
+- Small: 14px (Captions, metadata)
+
+### 2.4 UI Design Style
+
+**Design Philosophy:**
+- **Futuristic Gaming Aesthetic:** Cyberpunk-inspired with clean lines
+- **Dark Mode First:** Dark backgrounds with neon accents
+- **Glassmorphism:** Frosted glass effects on cards
+- **Neumorphism Elements:** Subtle 3D effects on buttons
+- **Animated Elements:** Smooth transitions, hover effects
+- **Glow Effects:** Neon glow on interactive elements
+- **Angular Shapes:** Hexagons, diagonal cuts, sharp corners
+- **Grid Patterns:** Subtle grid overlays on backgrounds
+
+**Visual Elements:**
+- Animated gradient backgrounds
+- Particle effects on hero sections
+- Scan line effects (subtle)
+- Holographic borders on cards
+- Glowing dividers
+- Hexagonal pattern overlays
+- Circuit board patterns (very subtle)
+- Icon animations on hover
+
+**Card Design:**
+- Dark background with subtle transparency
+- Neon green borders (1-2px)
+- Soft shadows with colored glow
+- Rounded corners (8-12px) or angled cuts
+- Hover effects: lift + glow intensify
+
+**Button Styles:**
+- Primary: Neon green with glow effect
+- Secondary: Outlined with green
+- Danger: Red with glow
+- Disabled: Dark gray, no glow
+- Hover: Scale up slightly + increase glow
+
+**Input Fields:**
+- Dark background with green border on focus
+- Floating labels
+- Icons inside inputs
+- Smooth focus animations
+
+---
+
+## 3. TECHNOLOGY STACK
+
+### 3.1 Core Technologies
+
+**Language:** TypeScript (full stack type safety)
+
+**Framework:** Next.js 15.3.6(App Router)
+- Server Components
+- Server Actions
+- Streaming
+- API Routes
+
+**Authentication:** NextAuth.js v5 (Auth.js)
+- Email/Password authentication
+- Google OAuth integration
+- JWT sessions
+- Session management
+
+**Database:** Supabase (PostgreSQL)
+- Relational database
+- Row Level Security (RLS)
+- Real-time subscriptions
+- Built-in auth integration
+
+**Storage:** Supabase Storage
+- Images (profiles, banners, screenshots)
+- Videos (gameplay clips)
+- Documents (contracts, certificates)
+- CDN for fast delivery
+
+**Styling:** Tailwind CSS
+- Custom theme configuration
+- Dark mode support
+- Responsive utilities
+- Custom animations
+
+**UI Components:** 
+- Shadcn/ui (customizable, accessible)
+- Radix UI primitives
+- Framer Motion (animations)
+- React Icons (icon library)
+
+**State Management:**
+- React Server Components (server state)
+- Zustand or Context API (client state)
+- React Query/TanStack Query (data fetching, caching)
+
+**Form Handling:**
+- React Hook Form
+- Zod (validation schema)
+
+**Real-time Features:**
+- Supabase Realtime (messages, notifications)
+- Server-Sent Events (SSE)
+
+**File Upload:**
+- React Dropzone
+- Image optimization with Next.js Image
+
+**Other Libraries:**
+- date-fns (date formatting)
+- recharts or Chart.js (market insights charts)
+- react-hot-toast (notifications)
+- clsx or cn (className utilities)
+
+### 3.2 Database Schema Design (PostgreSQL via Supabase)
+
+**Core Tables:**
+
+```
+users
+├── id (uuid, primary key)
+├── email (text, unique)
+├── password_hash (text, nullable - for email/password)
+├── google_id (text, nullable - for Google OAuth)
+├── user_type (enum: player, team_leader, coach)
+├── created_at (timestamp)
+├── updated_at (timestamp)
+└── is_active (boolean)
+
+profiles
+├── id (uuid, primary key)
+├── user_id (uuid, foreign key -> users.id)
+├── full_name (text)
+├── username (text, unique)
+├── avatar_url (text)
+├── banner_url (text)
+├── bio (text)
+├── location_city (text)
+├── location_division (text)
+├── phone_number (text)
+├── discord_username (text)
+├── facebook_url (text)
+├── date_of_birth (date)
+├── languages (text[])
+├── profile_visibility (enum: public, private)
+├── profile_completion (integer)
+├── is_verified (boolean)
+├── verification_date (timestamp)
+├── created_at (timestamp)
+└── updated_at (timestamp)
+
+player_profiles
+├── id (uuid, primary key)
+├── profile_id (uuid, foreign key -> profiles.id)
+├── primary_games (text[])
+├── availability_status (enum: available, in_team, not_looking)
+├── preferred_team_type (enum: casual, semi_pro, professional)
+├── years_experience (integer)
+├── total_tournaments (integer)
+├── best_placement (text)
+├── total_prize_money (decimal)
+├── average_rating (decimal)
+├── total_reviews (integer)
+└── updated_at (timestamp)
+
+player_game_roles
+├── id (uuid, primary key)
+├── player_profile_id (uuid, foreign key -> player_profiles.id)
+├── game_name (text)
+├── roles (text[])
+├── rank_tier (text)
+├── server_region (text)
+└── updated_at (timestamp)
+
+team_profiles
+├── id (uuid, primary key)
+├── profile_id (uuid, foreign key -> profiles.id)
+├── team_name (text, unique)
+├── team_tag (text)
+├── team_logo_url (text)
+├── team_banner_url (text)
+├── establishment_date (date)
+├── team_type (enum: amateur, semi_professional, professional)
+├── description (text)
+├── games (text[])
+├── contact_email (text)
+├── contact_phone (text)
+├── social_media (jsonb)
+├── is_recruiting (boolean)
+├── open_positions (jsonb)
+├── total_tournaments (integer)
+├── win_rate (decimal)
+├── best_achievement (text)
+├── total_prize_money (decimal)
+├── average_rating (decimal)
+├── total_reviews (integer)
+├── is_verified (boolean)
+└── updated_at (timestamp)
+
+team_roster
+├── id (uuid, primary key)
+├── team_profile_id (uuid, foreign key -> team_profiles.id)
+├── player_profile_id (uuid, foreign key -> player_profiles.id)
+├── role (text)
+├── join_date (date)
+├── status (enum: active, trial, benched)
+├── contract_id (uuid, foreign key -> contracts.id, nullable)
+└── created_at (timestamp)
+
+coach_profiles
+├── id (uuid, primary key)
+├── profile_id (uuid, foreign key -> profiles.id)
+├── specialization (text[])
+├── games_expertise (text[])
+├── years_experience (integer)
+├── coaching_style (text)
+├── availability (enum: full_time, part_time, freelance)
+├── available_for_hire (boolean)
+├── average_rating (decimal)
+├── total_reviews (integer)
+└── updated_at (timestamp)
+
+tournaments
+├── id (uuid, primary key)
+├── tournament_name (text)
+├── game (text)
+├── date (date)
+├── location (text)
+├── prize_pool (decimal)
+├── organizer (text)
+└── created_at (timestamp)
+
+tournament_participations
+├── id (uuid, primary key)
+├── tournament_id (uuid, foreign key -> tournaments.id)
+├── participant_type (enum: player, team)
+├── participant_id (uuid)
+├── placement (integer)
+├── prize_won (decimal)
+├── proof_url (text)
+├── is_highlighted (boolean)
+├── roster_snapshot (jsonb)
+└── created_at (timestamp)
+
+media_gallery
+├── id (uuid, primary key)
+├── profile_id (uuid, foreign key -> profiles.id)
+├── media_type (enum: video, image)
+├── url (text)
+├── title (text)
+├── description (text)
+├── display_order (integer)
+└── created_at (timestamp)
+
+contracts
+├── id (uuid, primary key)
+├── contract_type (enum: player_team, coach_team, trial)
+├── team_profile_id (uuid, foreign key -> team_profiles.id)
+├── player_or_coach_id (uuid)
+├── role (text)
+├── start_date (date)
+├── end_date (date)
+├── status (enum: active, expired, terminated)
+├── terms (text)
+├── custom_document_url (text, nullable)
+├── team_signature (text)
+├── player_signature (text)
+├── team_signed_at (timestamp)
+├── player_signed_at (timestamp)
+├── created_at (timestamp)
+└── updated_at (timestamp)
+
+posts
+├── id (uuid, primary key)
+├── author_id (uuid, foreign key -> profiles.id)
+├── post_type (enum: lft, lfp, lfc, offering_coach, announcement)
+├── title (text)
+├── description (text)
+├── game (text)
+├── requirements (text)
+├── contact_preference (text)
+├── validity_period (integer, days)
+├── expires_at (timestamp)
+├── is_active (boolean)
+├── is_filled (boolean)
+├── views_count (integer)
+├── last_bumped_at (timestamp)
+├── created_at (timestamp)
+└── updated_at (timestamp)
+
+reviews
+├── id (uuid, primary key)
+├── reviewer_id (uuid, foreign key -> profiles.id)
+├── reviewee_id (uuid, foreign key -> profiles.id)
+├── reviewee_type (enum: player, team, coach)
+├── relationship_proof (uuid, nullable)
+├── rating_overall (decimal)
+├── rating_categories (jsonb)
+├── review_text (text)
+├── pros (text)
+├── cons (text)
+├── recommend (boolean)
+├── is_anonymous (boolean)
+├── created_at (timestamp)
+└── updated_at (timestamp)
+
+messages
+├── id (uuid, primary key)
+├── conversation_id (uuid)
+├── sender_id (uuid, foreign key -> profiles.id)
+├── receiver_id (uuid, foreign key -> profiles.id)
+├── message_text (text)
+├── attachments (text[])
+├── is_read (boolean)
+├── created_at (timestamp)
+└── updated_at (timestamp)
+
+notifications
+├── id (uuid, primary key)
+├── user_id (uuid, foreign key -> users.id)
+├── type (text)
+├── title (text)
+├── message (text)
+├── link (text)
+├── is_read (boolean)
+├── created_at (timestamp)
+└── read_at (timestamp)
+
+contact_requests
+├── id (uuid, primary key)
+├── sender_id (uuid, foreign key -> profiles.id)
+├── receiver_id (uuid, foreign key -> profiles.id)
+├── message (text)
+├── status (enum: pending, accepted, declined)
+├── created_at (timestamp)
+└── updated_at (timestamp)
+
+proposals
+├── id (uuid, primary key)
+├── sender_id (uuid, foreign key -> profiles.id)
+├── receiver_id (uuid, foreign key -> profiles.id)
+├── proposal_type (enum: team_to_player, player_to_team, team_to_coach)
+├── role_offered (text)
+├── contract_duration (integer)
+├── terms_overview (text)
+├── attached_documents (text[])
+├── status (enum: pending, accepted, declined, countered)
+├── created_at (timestamp)
+└── updated_at (timestamp)
+```
+
+---
+
+## 4. WEBSITE PAGES & STRUCTURE
+
+### 4.1 Public Pages (No Authentication Required)
+
+---
+
+### **PAGE 1: HOMEPAGE (`/`)**
+
+**Purpose:** Landing page, first impression, platform overview
+
+**Layout Structure:**
+
+**Section 1: Hero Section (Full viewport height)**
+- Animated gradient background (dark with green particles)
+- Large heading: "Bangladesh's Premier Esports Marketplace"
+- Subheading: "Connect with teams, find talented players, build your esports career"
+- Two CTAs: 
+  - "Get Started" (neon green button) → redirects to /register
+  - "Explore Profiles" (outlined button) → redirects to /players or /teams
+- Background: Animated particles, subtle scan lines, gaming icons floating
+- Stats counter at bottom: "X Players • Y Teams • Z Contracts Signed"
+
+**Section 2: Quick Search Bar**
+- Sticky search bar with tabs: "Players" | "Teams" | "Coaches"
+- Search input with game filter dropdown
+- Quick filters chips (Available, Verified, Recruiting, etc.)
+- "Advanced Search" link
+
+**Section 3: Featured Profiles Carousel**
+- Heading: "Featured Players & Teams"
+- Horizontal scrollable cards (4-5 visible)
+- Each card shows:
+  - Profile picture with verified badge
+  - Name/Team name
+  - Primary game icons
+  - Rating stars
+  - Quick stats (tournaments, experience)
+  - "View Profile" CTA
+- Auto-scroll every 5 seconds
+
+**Section 4: How It Works**
+- Three columns with icons and text:
+  1. **Create Profile** - "Build your esports portfolio"
+  2. **Connect** - "Find teams or players that match"
+  3. **Sign Contracts** - "Secure agreements for peace of mind"
+- Each column has animated icon on scroll
+
+**Section 5: Recent Opportunities**
+- Heading: "Latest Opportunities"
+- Grid of 6 recent posts (3x2 on desktop, 1 column on mobile)
+- Post cards showing:
+  - Post type badge (LFT, LFP, LFC)
+  - Title
+  - Game
+  - Author avatar + name
+  - Time posted
+  - "View Details" button
+- "View All Posts" CTA at bottom
+
+**Section 6: Market Insights Preview**
+- Heading: "Esports Market Overview"
+- Four stat cards in a row:
+  - Total Players
+  - Total Teams
+  - Active Contracts
+  - Total Tournaments
+- Small chart showing player growth over last 6 months
+- "Explore Full Insights" CTA → links to /market-insights
+
+**Section 7: Games We Support**
+- Heading: "All Major Esports Titles"
+- Grid of game logos (8-12 games)
+- Hover effect: glow + game name appears
+- Games: PUBG Mobile, Free Fire, Valorant, CS2, Dota 2, League of Legends, MLBB, COD Mobile, Apex Legends, etc.
+
+**Section 8: Testimonials/Success Stories**
+- Heading: "Success Stories"
+- 2-3 testimonial cards with:
+  - User photo
+  - Quote
+  - Name + role
+  - "I found my dream team in 2 weeks!"
+- Carousel format
+
+**Section 9: Call to Action**
+- Dark section with neon green accent
+- Heading: "Ready to Start Your Esports Journey?"
+- Subheading: "Join thousands of Bangladeshi gamers"
+- "Create Account" button (large, glowing)
+
+**Footer:**
+- Logo
+- Quick links: About, Contact, Privacy Policy, Terms of Service
+- Social media icons
+- Language toggle (EN/বাংলা)
+- Copyright text
+- "Made with ❤️ in Bangladesh"
+
+**Design Notes:**
+- Smooth scroll animations (fade in, slide up)
+- Parallax effect on hero section
+- Sticky navigation bar with blur effect
+- Mobile: hamburger menu for navigation
+
+---
+
+### **PAGE 2: REGISTRATION PAGE (`/register`)**
+
+**Purpose:** User signup with type selection
+
+**Layout:**
+
+**Left Side (40% width on desktop, full width on mobile):**
+- Esports Market BD logo at top
+- Decorative gaming illustration/3D element
+- Stats or testimonial snippet
+- "Already have an account? Login" link
+
+**Right Side (60% width on desktop):**
+
+**Step 1: Account Type Selection**
+- Heading: "Join Esports Market BD"
+- Three large cards to select type:
+  1. **Player** - Icon of controller/player
+  2. **Team Leader** - Icon of team/group
+  3. **Coach** - Icon of whistle/strategy board
+- Click card to select (highlighted with green border)
+
+**Step 2: Registration Form**
+- Email input
+- Password input (with strength indicator)
+- Confirm password input
+- OR divider
+- "Continue with Google" button (with Google icon)
+- Checkbox: "I agree to Terms of Service and Privacy Policy"
+- "Create Account" button (disabled until form valid)
+
+**Design:**
+- Glassmorphism card for form
+- Floating labels
+- Real-time validation messages
+- Password strength indicator (weak/medium/strong)
+- Success animation on account creation
+- Auto-redirect to profile setup after registration
+
+**Mobile:** Single column, smaller spacing
+
+---
+
+### **PAGE 3: LOGIN PAGE (`/login`)**
+
+**Purpose:** User authentication
+
+**Layout:**
+
+Similar split layout as registration
+
+**Left Side:**
+- Logo
+- Decorative element
+- "Don't have an account? Register" link
+
+**Right Side:**
+- Heading: "Welcome Back"
+- Email input
+- Password input
+- "Forgot password?" link
+- "Login" button
+- OR divider
+- "Continue with Google" button
+- Remember me checkbox
+
+**Design:**
+- Similar glassmorphism style
+- Smooth transitions
+- Error messages for invalid credentials
+- Loading state on button during authentication
+
+---
+
+### **PAGE 4: PROFILE SETUP (ONBOARDING) (`/onboarding`)**
+
+**Purpose:** Complete profile after registration
+
+**Layout:**
+
+**Multi-step wizard with progress indicator at top**
+- Progress bar showing steps (e.g., 1/5 completed)
+- Step numbers with icons
+
+**For Players:**
+
+**Step 1: Basic Info**
+- Full name
+- Username (check availability in real-time)
+- Date of birth
+- Location (city, division dropdowns)
+- Phone number
+- Discord username
+
+**Step 2: Profile Pictures**
+- Upload avatar (drag & drop or browse)
+- Upload banner (optional)
+- Image crop tool
+- Preview
+
+**Step 3: Gaming Info**
+- Primary games (multi-select with search)
+- For each game:
+  - Roles (multi-select based on game)
+  - Rank/Tier
+  - Server/Region
+- Years of experience
+- Availability status
+
+**Step 4: About & Showcase**
+- Bio text area (500 words max with counter)
+- Languages spoken
+- Preferred team type
+- Upload gameplay clips (optional, up to 3)
+- Upload screenshots (optional)
+
+**Step 5: Review & Finish**
+- Summary of all entered info
+- Profile completion percentage
+- "Complete Profile" button
+- "Skip for now" option (saves as draft)
+
+**For Team Leaders:**
+
+**Step 1: Basic Info**
+- Team name (check availability)
+- Team tag
+- Establishment date
+- Location
+- Contact email/phone
+
+**Step 2: Branding**
+- Upload team logo
+- Upload team banner
+- Team colors (optional)
+
+**Step 3: Team Details**
+- Games the team competes in
+- Team type (amateur/semi-pro/pro)
+- Team description
+- Social media links
+
+**Step 4: Roster (Optional)**
+- Add existing players (search and add)
+- Set open positions
+- "Currently recruiting" toggle
+
+**Step 5: Review & Finish**
+
+**For Coaches:**
+
+Similar flow with coach-specific fields
+
+**Design:**
+- Each step is a separate view (not all on one page)
+- "Next" and "Back" buttons
+- Auto-save draft on step change
+- Smooth transition between steps
+- Can jump to specific steps via progress bar
+- Skip option for optional steps
+
+---
+
+### 4.2 Authenticated Pages (Require Login)
+
+---
+
+### **PAGE 5: USER DASHBOARD (`/dashboard`)**
+
+**Purpose:** Central hub after login
+
+**Layout:**
+
+**Left Sidebar (20% width, collapsible on mobile):**
+- User avatar and name
+- Navigation menu:
+  - Dashboard (active)
+  - My Profile
+  - Messages
+  - Notifications
+  - Saved Posts
+  - Settings
+  - Logout
+
+**Main Content Area (80% width):**
+
+**Top Section:**
+- Welcome message: "Welcome back, [Name]!"
+- Profile completion bar (if not 100%)
+- Quick action buttons:
+  - "Edit Profile"
+  - "Create Post"
+  - "Browse Players/Teams"
+
+**Grid Layout (2 columns on desktop, 1 on mobile):**
+
+**Card 1: Profile Stats**
+- Profile views (last 30 days)
+- Total reviews
+- Average rating
+- Contract status
+
+**Card 2: Active Contract (if any)**
+- Current team/player
+- Role
+- Contract start and end date
+- Days remaining
+- "View Contract" button
+
+**Card 3: Recent Activity**
+- Last 5 activities:
+  - Profile view
+  - Message received
+  - Review received
+  - Post interaction
+- Timestamp for each
+- "View All" link
+
+**Card 4: Notifications Preview**
+- Last 3 unread notifications
+- "View All Notifications" link
+
+**Card 5: Recommendations**
+- For Players: "Teams looking for your role"
+- For Teams: "Players matching your needs"
+- 3 profile cards with quick view
+- "See More" button
+
+**Card 6: Messages Preview**
+- Last 3 conversations
+- Avatar, name, last message snippet
+- Unread badge
+- "View All Messages" link
+
+**Bottom Section:**
+- "Recent Posts in Your Games" feed
+- 5 latest posts with compact cards
+- "Browse All Posts" CTA
+
+**Design:**
+- Card-based layout with glassmorphism
+- Hover effects on cards
+- Skeleton loaders while data fetches
+- Empty states with illustrations
+- Responsive grid (2 cols → 1 col on mobile)
+
+---
+
+### **PAGE 6: PLAYER PROFILE PAGE (PUBLIC VIEW) (`/players/[username]`)**
+
+**Purpose:** Display player's complete profile
+
+**Layout:**
+
+**Hero Section (Full width):**
+- Banner image as background (with dark overlay)
+- Centered content:
+  - Large avatar (with verified badge if applicable)
+  - Player name
+  - Username
+  - Location
+  - Availability status badge (Available, In Team, Not Looking)
+  - Star rating + total reviews
+  - Social links (Discord, Facebook, etc.)
+  - Contact buttons:
+    - "Send Message"
+    - "Send Proposal"
+    - "Add Review" (if eligible)
+
+**Tabs Section:**
+- Sticky tab navigation:
+  - Overview
+  - Games & Roles
+  - Tournaments
+  - Gallery
+  - Reviews
+
+**TAB 1: Overview**
+
+**Left Column (60%):**
+
+**About Section:**
+- Bio text
+- Languages spoken
+- Years of experience
+- Preferred team type
+
+**Current Team Section (if in team):**
+- Team logo + name
+- Role
+- Contract period (start - end)
+- "Under Contract" badge
+- Link to team profile
+
+**Achievements Section:**
+- Total tournaments
+- Best placement
+- Total prize money
+- Special achievements
+
+**Right Column (40%):**
+
+**Quick Stats Card:**
+- Profile views
+- Total reviews
+- Average rating
+- Member since
+
+**Contact Info Card (if public):**
+- Email (masked option)
+- Phone (masked option)
+- Discord
+- Preferred contact method
+
+**TAB 2: Games & Roles**
+
+**Grid of game cards:**
+- Each card shows:
+  - Game name + icon
+  - Roles (badges)
+  - Current rank/tier
+  - Server/region
+  - Experience in this game
+
+**TAB 3: Tournaments**
+
+**List view with filters:**
+- Filter: All, Highlighted, By Game
+- Sort: Recent, Placement
+- Each tournament entry:
+  - Tournament name
+  - Date
+  - Game
+  - Placement badge (1st, 2nd, 3rd, Top 8, etc.)
+  - Prize won
+  - Team name at that time
+  - Certificate/proof (if uploaded) - expandable
+
+**Highlighted Tournaments Section at top:**
+- Featured with larger cards
+- Images/videos if available
+
+**TAB 4: Gallery**
+
+**Media Grid:**
+- Filter: All, Videos, Screenshots
+- Masonry grid layout
+- Videos: Thumbnail with play icon
+- Click opens modal/lightbox
+- Videos play inline or full screen
+- Captions shown on hover
+
+**TAB 5: Reviews**
+
+**Summary Section:**
+- Overall rating (large)
+- Rating breakdown by category:
+  - Skill Level (star rating)
+  - Communication
+  - Attitude
+  - Professionalism
+  - Reliability
+- Average for each
+- Total reviews count
+
+**Filter & Sort:**
+- Filter: All, Positive (4-5★), Neutral (3★), Critical (1-2★)
+- Sort: Recent, Highest Rated, Lowest Rated
+
+**Reviews List:**
+- Each review card:
+  - Reviewer avatar + name (or "Anonymous")
+  - Reviewer role (Team Leader, Coach)
+  - Date
+  - Star ratings for each category
+  - Review text
+  - Pros/Cons
+  - Recommend: Yes/No
+  - Helpful counter
+  - Response from player (if any)
+
+**Design Notes:**
+- Smooth scroll between tabs
+- Lazy load images and videos
+- Empty states if no data
+- "Edit Profile" button visible only to profile owner
+- Share profile button (copy link)
+- Report profile button (small, at bottom)
+
+**Mobile:**
+- Stack sections vertically
+- Tabs become dropdown or swipeable
+- Contact buttons sticky at bottom
+
+---
+
+### **PAGE 7: TEAM PROFILE PAGE (PUBLIC VIEW) (`/teams/[team-slug]`)**
+
+**Purpose:** Display team's complete profile
+
+**Layout:**
+
+Similar structure to player profile but with team-specific content
+
+**Hero Section:**
+- Team banner background
+- Team logo (large)
+- Team name + tag
+- Location
+- Team type badge (Amateur, Semi-Pro, Pro)
+- Star rating + reviews
+- "Currently Recruiting" badge (if applicable)
+- CTAs:
+  - "Apply to Team"
+  - "Contact Team"
+  - "Add Review"
+
+**Tabs:**
+- Overview
+- Roster
+- Tournaments
+- Gallery
+- Reviews
+- Open Positions (if recruiting)
+
+**TAB 1: Overview**
+
+**About Team:**
+- Establishment date
+- Team description
+- Games the team competes in
+- Social media links
+
+**Team Stats:**
+- Total tournaments
+- Win rate
+- Best achievement
+- Total prize money
+- Active since
+
+**Management:**
+- Team Leader/Manager (linked profile)
+- Coach (if any, linked profile)
+- Contact information
+
+**TAB 2: Roster**
+
+**Current Players:**
+- Grid or list of player cards:
+  - Avatar
+  - Player name + link to profile
+  - Role
+  - Join date
+  - Contract status badge (Active, Trial)
+  - Star rating
+
+**Staff:**
+- Coach card (if any)
+- Manager card
+- Analyst (if any)
+
+**TAB 3: Tournaments**
+
+Same as player profile but team-centric
+
+**Highlighted Tournaments:**
+- Up to 5 featured with images
+- Expanded view with roster at that time
+
+**All Tournaments:**
+- Filterable list
+- Each entry shows placement, prize, date
+
+**TAB 4: Gallery**
+
+Team photos, tournament moments, etc.
+
+**TAB 5: Reviews**
+
+Reviews from players who played for the team
+
+**TAB 6: Open Positions** (if recruiting)
+
+**List of open positions:**
+- Each position card:
+  - Role needed
+  - Game
+  - Requirements
+  - Expected rank/experience
+  - Trial process info
+  - "Apply Now" button → opens proposal form
+
+**Design:** Same futuristic gaming style with team colors if provided
+
+---
+
+### **PAGE 8: COACH PROFILE PAGE (PUBLIC VIEW) (`/coaches/[username]`)**
+
+**Purpose:** Display coach's profile
+
+**Layout:**
+
+Similar to player profile with coach-specific sections
+
+**Hero Section:**
+- Avatar, name, verified badge
+- Specialization badges
+- Rating + reviews
+- "Available for hire" status
+- CTAs:
+  - "Contact Coach"
+  - "Hire Coach"
+
+**Tabs:**
+- Overview
+- Experience
+- Reviews
+- Testimonials
+
+**TAB 1: Overview**
+- Bio
+- Games expertise
+- Coaching style
+- Years of experience
+- Availability (full-time, part-time, freelance)
+
+**TAB 2: Experience**
+- Teams coached (list with duration and achievements)
+- Notable players coached
+- Tournament wins as coach
+- Certifications
+
+**TAB 3: Reviews**
+- From teams and players
+
+**Design:** Similar aesthetic
+
+---
+
+### **PAGE 9: BROWSE PLAYERS PAGE (`/players`)**
+
+**Purpose:** Search and filter players
+
+**Layout:**
+
+**Top Section:**
+- Page title: "Find Players"
+- Search bar (search by name, username)
+- "Advanced Filters" toggle button
+
+**Advanced Filters Panel (Expandable sidebar or modal):**
+- Game selection (multi-select)
+- Role/Position (based on selected games)
+- Rank/Tier range (sliders)
+- Experience range (years)
+- Location (city/division dropdown)
+- Availability status (checkboxes)
+- Minimum rating (star slider)
+- Verified only (toggle)
+- Has tournament experience (toggle)
+- Sort by: (dropdown)
+  - Rating (high to low)
+  - Experience (high to low)
+  - Most Recent
+  - Tournament Count (high to low)
+- "Apply Filters" button
+- "Reset Filters" button
+
+**Results Section:**
+
+**Results count:** "Showing X players"
+
+**Grid of player cards (3-4 per row on desktop, 1-2 on mobile):**
+
+**Each player card:**
+- Avatar (with verified badge overlay)
+- Name + username
+- Location
+- Primary games (icon badges)
+- Primary roles (text badges)
+- Experience (e.g., "3 years")
+- Rating stars + review count
+- Availability status badge
+- "View Profile" button (hover reveals quick stats)
+
+**Hover effect:**
+- Card lifts
+- Glow intensifies
+- Quick stats appear: tournaments, best placement
+
+**Pagination or Infinite Scroll**
+
+**Empty state if no results:**
+- Illustration
+- "No players found. Try adjusting filters."
+
+**Design:**
+- Filter panel with glassmorphism
+- Card grid with consistent spacing
+- Loading skeletons while fetching
+- Smooth animations
+
+---
+
+### **PAGE 10: BROWSE TEAMS PAGE (`/teams`)**
+
+**Purpose:** Search and filter teams
+
+**Layout:**
+
+Same structure as Browse Players but with team-specific filters
+
+**Filters:**
+- Game selection
+- Team type (Amateur/Semi-Pro/Pro)
+- Location
+- Currently recruiting (toggle)
+- Open positions (role filter)
+- Minimum rating
+- Verified teams only
+- Tournament count minimum
+- Sort by: Rating, Achievements, Recent Activity, Prize Money
+
+**Team cards:**
+- Team logo
+- Team name + tag
+- Location
+- Games (icons)
+- Team type badge
+- Rating + reviews
+- "Currently Recruiting" badge
+- "View Profile" button
+
+**Design:** Consistent with players page
+
+---
+
+### **PAGE 11: BROWSE COACHES PAGE (`/coaches`)**
+
+**Purpose:** Search and filter coaches
+
+**Layout:**
+
+Same structure with coach-specific filters
+
+**Filters:**
+- Game expertise
+- Coaching type (Strategic, Aim, Mental, etc.)
+- Experience years
+- Location
+- Availability
+- Rating minimum
+- Sort by: Rating, Experience, Recent Activity
+
+**Coach cards:**
+- Avatar
+- Name
+- Specialization badges
+- Games expertise icons
+- Experience
+- Rating + reviews
+- Availability status
+- "View Profile" button
+
+---
+
+### **PAGE 12: OPPORTUNITIES / POSTS FEED (`/opportunities` or `/posts`)**
+
+**Purpose:** Browse all recruitment and opportunity posts
+
+**Layout:**
+
+**Top Section:**
+- Page title: "Opportunities"
+- Search bar (search in titles/descriptions)
+- "Create Post" button (prominent, top right)
+
+**Filter Tabs:**
+- All Posts
+- Looking for Team (LFT)
+- Looking for Players (LFP)
+- Looking for Coach (LFC)
+- Coaching Offers
+- Announcements
+
+**Additional Filters (sidebar or top bar):**
+- Game filter (dropdown)
+- Location
+- Sort by: Recent, Most Viewed, Closing Soon
+- Closing within: 7 days, 15 days, 30 days
+
+**Posts Feed (Main area):**
+
+**List view (1 column on mobile, can be 2 on large screens):**
+
+**Each post card:**
+- Post type badge (color-coded: LFT=green, LFP=blue, LFC=yellow, etc.)
+- Post title (large, clickable)
+- Game icon + name
+- Author avatar + name (linked to profile)
+- Author type badge (Player, Team Leader, Coach)
+- Posted time (e.g., "2 hours ago")
+- Excerpt of description (first 150 chars)
+- Location
+- "View Details" button
+- Bookmark icon (save for later)
+- Views count
+- Expiry countdown (if closing soon)
+
+**Hover effect:**
+- Card expands slightly
+- Border glow
+
+**Infinite scroll or pagination**
+
+**Empty state:**
+- "No posts found"
+- "Create the first post!" CTA
+
+**Design:**
+- Compact card design for easy scanning
+- Color-coded badges for quick identification
+- Sticky filter bar on scroll
+
+---
+
+### **PAGE 13: POST DETAIL PAGE (`/posts/[post-id]`)**
+
+**Purpose:** View full post details and apply/respond
+
+**Layout:**
+
+**Breadcrumb navigation:**
+- Opportunities > [Post Type] > [Post Title]
+
+**Main Content (70% width on desktop):**
+
+**Post Header:**
+- Post type badge
+- Post title (large)
+- Posted by: avatar + name (linked)
+- Posted on: date + time
+- Views count
+- Bookmark button
+- Share button
+- Report button (small)
+
+**Post Content:**
+- Full description (formatted text)
+- Game: icon + name
+- Location
+- Requirements (if any, listed)
+- Validity: Expires on [date] (countdown timer)
+- Status: Active / Filled / Expired
+
+**Images/Videos (if attached):**
+- Gallery view
+
+**Contact Section:**
+- Contact preference mentioned in post
+- "Contact Author" button → opens message modal
+- Or "Apply Now" button → opens proposal/application modal
+
+**Sidebar (30% width, right side on desktop):**
+
+**Author Info Card:**
+- Avatar
+- Name
+- User type
+- Rating + reviews
+- Quick stats
+- "View Full Profile" button
+- "Send Message" button
+
+**Similar Posts Card:**
+- "You might also like"
+- 3-4 similar posts (same game, same type)
+- Small cards with title, game, author
+
+**Mobile:**
+- Stacked layout (sidebar below main content)
+
+---
+
+### **PAGE 14: CREATE/EDIT POST PAGE (`/posts/create` and `/posts/[id]/edit`)**
+
+**Purpose:** Create new opportunity post or edit existing
+
+**Layout:**
+
+**Form Layout (centered, max-width container):**
+
+**Heading:** "Create New Post" or "Edit Post"
+
+**Form Fields:**
+
+1. **Post Type** (dropdown)
+   - Looking for Team (LFT)
+   - Looking for Players (LFP)
+   - Looking for Coach (LFC)
+   - Offering Coaching Services
+   - General Announcement
+
+2. **Post Title** (text input, max 100 chars with counter)
+   - Placeholder: "e.g., Professional Valorant Team Looking for Duelist"
+
+3. **Game** (searchable dropdown)
+   - All supported games
+
+4. **Description** (rich text editor)
+   - Max 1000 words with counter
+   - Formatting: bold, italic, lists, links
+   - Placeholder: "Describe in detail..."
+
+5. **Requirements/Qualifications** (optional, text area)
+   - Bullet point list
+   - Placeholder: "- Minimum rank Diamond\n- 2+ years experience"
+
+6. **Location** (optional, city dropdown)
+
+7. **Contact Preference** (text input)
+   - Placeholder: "Prefer Discord: username#1234"
+
+8. **Validity Period** (dropdown)
+   - 7 days
+   - 15 days
+   - 30 days
+   - Until manually closed
+
+9. **Attach Images/Videos** (optional)
+   - Drag & drop uploader
+   - Max 3 files
+
+**Preview Button:**
+- Shows post preview in modal
+
+**Buttons:**
+- "Publish Post" (primary, green)
+- "Save as Draft" (secondary)
+- "Cancel" (text button)
+
+**Design:**
+- Glassmorphism form card
+- Floating labels
+- Real-time character counters
+- Validation messages
+- Success animation on publish
+- Auto-save draft every 30 seconds
+
+---
+
+### **PAGE 15: MY PROFILE (OWNER VIEW) (`/profile`)**
+
+**Purpose:** User's own profile with edit capabilities
+
+**Layout:**
+
+Similar to public profile view but with:
+- "Edit" buttons on each section
+- Inline editing or modal-based editing
+- Profile completion percentage at top
+- "Preview Public Profile" button
+
+**Editable Sections:**
+- Basic info (name, bio, location, contacts)
+- Profile pictures (avatar, banner)
+- Gaming info (games, roles, ranks)
+- Tournament history (add, edit, delete entries)
+- Gallery (upload, delete media)
+- Settings
+
+**Quick Stats Dashboard:**
+- Profile views (graph)
+- Recent activity log
+- Contract status
+
+**Design:**
+- Edit icons on each editable field
+- Hover to reveal "Edit" button
+- Inline editing for simple fields
+- Modal for complex edits (e.g., adding tournament)
+- "Save Changes" button for batch edits
+
+---
+
+### **PAGE 16: EDIT PROFILE PAGE (`/profile/edit`)**
+
+**Purpose:** Comprehensive profile editing
+
+**Layout:**
+
+**Tab-based editing (left sidebar with sections):**
+
+Sections:
+- Basic Information
+- Profile Pictures
+- Gaming Information
+- About & Bio
+- Contact Information
+- Social Media
+- Showcase (Gallery)
+- Tournament History
+- Privacy Settings
+
+**Each section opens a form on the right:**
+- Pre-filled with current data
+- Editable fields
+- "Save" button for each section
+- "Discard Changes" button
+
+**Real-time preview option:**
+- Toggle to see live preview of public profile
+
+**Design:**
+- Clean form layouts
+- Validation feedback
+- Success toasts on save
+- Unsaved changes warning on navigation
+
+---
+
+### **PAGE 17: MESSAGES PAGE (`/messages`)**
+
+**Purpose:** In-platform messaging
+
+**Layout:**
+
+**Split View (Inbox + Conversation):**
+
+**Left Panel (30% width, conversation list):**
+- "Messages" heading
+- Search conversations input
+- Filter tabs: All, Unread, Archived
+- List of conversations:
+  - Avatar
+  - Name
+  - Last message snippet (truncated)
+  - Timestamp
+  - Unread badge (count)
+  - Online status indicator (green dot)
+- Active conversation highlighted
+
+**Right Panel (70% width, chat view):**
+
+**When no conversation selected:**
+- Empty state: "Select a conversation to start messaging"
+
+**When conversation selected:**
+
+**Header:**
+- Recipient avatar + name (linked to profile)
+- Online status
+- Options dropdown (Archive, Block, Report)
+
+**Messages Area (scrollable):**
+- Chat bubbles:
+  - Sent messages: right-aligned, green background
+  - Received messages: left-aligned, dark gray background
+- Timestamp on hover
+- Avatar next to each received message
+- Read receipts (checkmarks)
+- Typing indicator when recipient is typing
+- Date dividers ("Today", "Yesterday", "March 1")
+
+**Message Input (bottom):**
+- Text input field
+- Attachment button (files, images)
+- Send button (paper plane icon)
+- Enter to send
+
+**Empty state if no messages:**
+- "No messages yet. Start the conversation!"
+
+**Mobile:**
+- Conversation list full screen
+- Clicking conversation opens chat full screen
+- Back button to return to list
+
+**Design:**
+- Smooth scrolling
+- Auto-scroll to latest message
+- Load more messages on scroll up
+- Real-time updates (new message appears instantly)
+- Notification sound on new message (optional)
+
+---
+
+### **PAGE 18: NOTIFICATIONS PAGE (`/notifications`)**
+
+**Purpose:** View all notifications
+
+**Layout:**
+
+**Top Section:**
+- "Notifications" heading
+- "Mark all as read" button
+- Filter tabs: All, Unread, Messages, Proposals, Reviews, System
+
+**Notifications List:**
+
+**Each notification card:**
+- Icon (based on type: message icon, proposal icon, star for review, etc.)
+- Avatar (of person who triggered notification)
+- Notification text: "[Name] sent you a message" / "[Team] sent you a proposal"
+- Timestamp
+- Read/Unread indicator (dot or background color)
+- Click → redirects to relevant page (message, proposal, profile)
+- Dismiss button (X icon, on hover)
+
+**Notification Types:**
+- New message received
+- Contact request received
+- Proposal received
+- Profile viewed
+- Review received
+- Contract expiring soon
+- Post response
+- New match (team looking for your role)
+
+**Empty state:**
+- "No notifications"
+
+**Design:**
+- Unread notifications have different background (subtle green tint)
+- Hover highlights notification
+- Smooth fade-out on dismiss
+- Real-time updates (new notification appears with animation)
+
+---
+
+### **PAGE 19: CONTACT REQUESTS PAGE (`/requests`)**
+
+**Purpose:** Manage incoming and outgoing contact requests
+
+**Layout:**
+
+**Tabs:**
+- Received Requests
+- Sent Requests
+
+**RECEIVED REQUESTS TAB:**
+
+**List of incoming requests:**
+
+**Each request card:**
+- Sender avatar + name (linked to profile)
+- Sender type badge (Player, Team, Coach)
+- Message included with request (truncated, expandable)
+- Timestamp
+- Quick stats (rating, experience)
+- Actions:
+  - "Accept" button (green)
+  - "Decline" button (red)
+  - "View Profile" button (outlined)
+
+**SENT REQUESTS TAB:**
+
+**List of outgoing requests:**
+
+**Each request card:**
+- Receiver avatar + name
+- Message you sent
+- Status badge: Pending, Accepted, Declined
+- Timestamp
+- "Withdraw Request" button (if pending)
+
+**Empty states:**
+- "No pending requests"
+
+**Design:**
+- Card-based layout
+- Status color coding
+- Smooth animations on accept/decline
+
+---
+
+### **PAGE 20: PROPOSALS PAGE (`/proposals`)**
+
+**Purpose:** Manage formal proposals (team to player, player to team, etc.)
+
+**Layout:**
+
+**Tabs:**
+- Received Proposals
+- Sent Proposals
+
+**RECEIVED PROPOSALS TAB:**
+
+**List of incoming proposals:**
+
+**Each proposal card:**
+- Sender avatar + name + type
+- Proposal type badge (Team → Player, Player → Team, etc.)
+- Role offered/requested
+- Contract duration mentioned
+- Terms overview (truncated, expandable)
+- Attached documents (if any) - download links
+- Timestamp
+- Status: Pending, Accepted, Declined, Countered
+- Actions (if pending):
+  - "Accept" button
+  - "Decline" button
+  - "Counter Propose" button
+  - "View Details" (opens modal with full proposal)
+
+**SENT PROPOSALS TAB:**
+
+**List of outgoing proposals:**
+- Similar structure
+- Status visible
+- "Withdraw" button if pending
+- "Edit" button if pending
+
+**Empty states:**
+- "No proposals yet"
+
+**Design:**
+- Emphasized cards (more detailed than notifications)
+- Expandable sections for full details
+- Modal for counter-proposal form
+
+---
+
+### **PAGE 21: CONTRACTS PAGE (`/contracts`)**
+
+**Purpose:** View and manage contracts
+
+**Layout:**
+
+**Tabs:**
+- Active Contracts
+- Past Contracts
+- Drafts
+
+**ACTIVE CONTRACTS TAB:**
+
+**List of active contracts:**
+
+**Each contract card:**
+- Parties: Team logo + Player avatar (both names)
+- Role
+- Contract period: Start date → End date
+- Days remaining (countdown)
+- Progress bar (visual timeline)
+- Status badge: Active, Trial
+- "View Contract" button → opens contract detail modal
+- "Download PDF" button
+
+**PAST CONTRACTS TAB:**
+- Expired and terminated contracts
+- Similar cards but grayed out
+- "Renew" button option
+
+**DRAFTS TAB:**
+- Unsigned or incomplete contracts
+- "Complete Signing" button
+
+**Contract Detail Modal:**
+- Full contract display
+- All terms visible
+- Signatures section (digital signatures)
+- Download option
+- "Request Termination" button (if active)
+
+**Empty state:**
+- "No active contracts"
+
+**Design:**
+- Timeline visual for contract duration
+- Color coding: Active (green), Expired (gray), Terminated (red)
+- Countdown prominently displayed
+
+---
+
+### **PAGE 22: CREATE CONTRACT PAGE (`/contracts/create`)**
+
+**Purpose:** Create new contract between parties
+
+**Layout:**
+
+**Wizard / Multi-step form:**
+
+**Step 1: Contract Type**
+- Player-Team Contract
+- Coach-Team Contract
+- Trial Period Agreement
+- (Select one)
+
+**Step 2: Parties**
+- Party 1 (auto-filled: your team or you)
+- Party 2 (search and select player/coach/team)
+- Role/Position field
+
+**Step 3: Duration & Terms**
+- Start date (date picker)
+- End date OR duration (dropdown: 3 months, 6 months, 1 year, custom)
+- Payment terms (optional, can mark as private)
+- Special conditions (text area)
+- Termination clause (template or custom)
+
+**Step 4: Contract Template or Upload**
+- Use standard template (pre-filled with entered info)
+- OR Upload custom contract PDF
+
+**Step 5: Review & Send**
+- Preview full contract
+- "Send for Signature" button → sends to other party
+- "Save as Draft" button
+
+**Design:**
+- Progress indicator at top
+- "Next" and "Back" buttons
+- Clean form styling
+- Preview pane on the side
+
+---
+
+### **PAGE 23: MARKET INSIGHTS PAGE (`/market-insights`)**
+
+**Purpose:** Analytics and data about the esports market
+
+**Layout:**
+
+**Hero Section:**
+- Page title: "Market Insights"
+- Subtitle: "Explore the Bangladeshi Esports Landscape"
+- Last updated: timestamp
+
+**Dashboard Grid:**
+
+**Section 1: Overview Stats (Cards in a row):**
+- Total Registered Players (with trend ↑↓)
+- Total Registered Teams (with trend)
+- Active Contracts (with trend)
+- Total Tournaments Recorded (with trend)
+
+**Section 2: Popular Games**
+- Bar chart: Player count per game
+- Pie chart: Team distribution per game
+- "Most Active Game" highlight card
+- "Fastest Growing Game" highlight card
+
+**Section 3: Role Demand Analysis**
+- For each major game:
+  - Role distribution (bar chart)
+  - Most needed roles (list with demand indicator)
+  - Supply vs Demand comparison
+- "Recommended Roles" for new players (based on scarcity)
+
+**Section 4: Geographic Distribution**
+- Bangladesh map (interactive) with player/team density
+- City-wise breakdown table:
+  - City | Players | Teams | Tournaments
+- Division-wise pie chart
+
+**Section 5: Activity Trends**
+- Line graph: New registrations per month (last 12 months)
+- Line graph: Active contracts over time
+- Line graph: Tournament activity
+
+**Section 6: Marketplace Health Metrics**
+- Average time to find team (days)
+- Average contract duration
+- Player retention rate
+- Team activity rate
+
+**Section 7: Leaderboards (Optional)**
+- Top-rated players (top 10)
+- Top-rated teams (top 10)
+- Most active coaches
+
+**Design:**
+- Interactive charts (hover shows details)
+- Responsive grid
+- Charts built with Recharts or Chart.js
+- Glassmorphism cards
+- Data refreshed daily
+- "Download Report" button (exports as PDF)
+
+**Mobile:**
+- Stacked charts
+- Scrollable tables
+
+---
+
+### **PAGE 24: REVIEWS & RATINGS PAGE (`/profile/reviews` - subset of My Profile)**
+
+**Purpose:** Manage reviews you've received and given
+
+**Layout:**
+
+**Tabs:**
+- Reviews Received
+- Reviews Given
+
+**REVIEWS RECEIVED TAB:**
+- Same as reviews section on public profile
+- Option to respond to reviews
+- Flag inappropriate reviews
+
+**REVIEWS GIVEN TAB:**
+- List of reviews you've written
+- Edit option (within 30 days)
+- Delete option
+
+---
+
+### **PAGE 25: SETTINGS PAGE (`/settings`)**
+
+**Purpose:** User account and preference settings
+
+**Layout:**
+
+**Sidebar Navigation (left):**
+- Account Settings
+- Privacy Settings
+- Notification Preferences
+- Security
+- Language & Region
+- Help & Support
+
+**ACCOUNT SETTINGS:**
+- Email (display, change button)
+- Password (change password form)
+- Phone number
+- Delete account (red, at bottom with confirmation)
+
+**PRIVACY SETTINGS:**
+- Profile visibility (Public, Private)
+- Show contact information (toggle)
+- Show current team (toggle)
+- Who can message me (Everyone, Verified only, No one)
+- Who can send proposals (Everyone, Teams only, No one)
+
+**NOTIFICATION PREFERENCES:**
+- Email notifications (toggle for each type):
+  - New messages
+  - Proposals
+  - Reviews
+  - Contract expiry
+  - Matching opportunities
+- Push notifications (toggle)
+- SMS notifications (toggle)
+- Notification frequency (Instant, Daily digest, Weekly digest)
+
+**SECURITY:**
+- Two-factor authentication (enable/disable)
+- Active sessions (list with device, location, "Log out" button)
+- Login history
+
+**LANGUAGE & REGION:**
+- Language selection (English, বাংলা)
+- Timezone
+- Date format
+
+**HELP & SUPPORT:**
+- FAQs link
+- Contact support form
+- Report a bug
+
+**Design:**
+- Clean settings layout
+- Toggles and dropdowns
+- Confirmation modals for critical actions
+- Success messages on save
+
+---
+
+### **PAGE 26: SEARCH RESULTS PAGE (`/search?q=...`)**
+
+**Purpose:** Universal search results
+
+**Layout:**
+
+**Search bar at top (pre-filled with query)**
+
+**Filter Tabs:**
+- All
+- Players
+- Teams
+- Coaches
+- Posts
+
+**Results grouped by type:**
+
+**Players Section:**
+- "X players found"
+- Grid of player cards (same as browse players)
+- "View all players" link
+
+**Teams Section:**
+- Similar
+
+**Coaches Section:**
+- Similar
+
+**Posts Section:**
+- Similar
+
+**Empty state:**
+- "No results found for '[query]'"
+- Search suggestions
+
+**Design:**
+- Sectioned results with clear headers
+- Consistent card designs
+
+---
+
+### **PAGE 27: 404 ERROR PAGE (`/404`)**
+
+**Purpose:** Handle page not found
+
+**Layout:**
+- Centered content
+- Large "404" text (stylized with glitch effect)
+- Message: "Oops! Page not found"
+- Subtext: "The page you're looking for doesn't exist or has been moved."
+- "Go to Homepage" button
+- "Browse Players" and "Browse Teams" buttons
+
+**Design:**
+- Futuristic error illustration
+- Animated glitch effect on 404 text
+- Consistent with brand theme
+
+---
+
+### **PAGE 28: TERMS OF SERVICE PAGE (`/terms`)**
+
+**Purpose:** Legal terms and conditions
+
+**Layout:**
+- Title: "Terms of Service"
+- Last updated date
+- Table of contents (jump links)
+- Sectioned content:
+  - Acceptance of Terms
+  - User Responsibilities
+  - Account Security
+  - Contract Policies
+  - Privacy
+  - Dispute Resolution
+  - Limitation of Liability
+  - Etc.
+- "Back to Top" button (sticky)
+
+**Design:**
+- Clean, readable layout
+- Proper hierarchy (H1, H2, H3)
+- Dark background, light text
+
+---
+
+### **PAGE 29: PRIVACY POLICY PAGE (`/privacy`)**
+
+**Purpose:** Data privacy information
+
+**Layout:**
+- Similar to Terms of Service
+- Sections:
+  - Information We Collect
+  - How We Use Your Information
+  - Data Security
+  - Your Rights
+  - Cookies
+  - Third-party Services
+  - Contact Us
+
+---
+
+### **PAGE 30: ABOUT US PAGE (`/about`)**
+
+**Purpose:** Information about the platform
+
+**Layout:**
+- Hero section with mission statement
+- "Our Story" section
+- "Why Esports Market BD?" section (value propositions)
+- Team section (founders/team members)
+- "Join Us" CTA
+
+**Design:**
+- Storytelling format
+- Images/illustrations
+- Testimonials
+
+---
+
+### **PAGE 31: CONTACT US PAGE (`/contact`)**
+
+**Purpose:** Contact form for support
+
+**Layout:**
+- "Contact Us" heading
+- Contact form:
+  - Name
+  - Email
+  - Subject
+  - Message
+  - "Send Message" button
+- Contact information:
+  - Email: support@esportsmarketbd.com
+  - Social media links
+- "Frequently Asked Questions" link
+
+---
+
+## 5. DESIGN SYSTEM COMPONENTS
+
+### 5.1 Reusable Components
+
+**Navigation Bar (Header):**
+- Logo (left)
+- Main navigation links (center): Home, Players, Teams, Coaches, Opportunities, Market Insights
+- User menu (right):
+  - Notifications icon (with badge)
+  - Messages icon (with badge)
+  - User avatar (dropdown menu)
+- Mobile: Hamburger menu
+- Sticky on scroll with blur effect
+- Dark with glassmorphism
+
+**Footer:**
+- Logo
+- Quick links grid (4 columns):
+  - Platform (Home, About, Contact)
+  - Browse (Players, Teams, Coaches, Posts)
+  - Resources (Market Insights, Help, FAQs)
+  - Legal (Terms, Privacy, Guidelines)
+- Social media icons
+- Language toggle
+- Copyright text
+- "Made with ❤️ in Bangladesh"
+
+**Profile Card Component:**
+- Reusable for player, team, coach cards
+- Variants: Compact, Standard, Featured
+- Props: avatar, name, type, rating, stats, badges, CTA
+
+**Post Card Component:**
+- For post listings
+- Variants: Compact, Expanded
+- Props: title, type, author, game, timestamp, actions
+
+**Button Component:**
+- Variants: Primary (green), Secondary (outlined), Danger (red), Ghost
+- Sizes: Small, Medium, Large
+- States: Default, Hover, Active, Disabled, Loading
+
+**Input Component:**
+- Text, Email, Password, Textarea, Select, Checkbox, Radio, File upload
+- Floating labels
+- Validation states (error, success)
+- Icons
+
+**Modal Component:**
+- Overlay with blur
+- Centered content card
+- Close button
+- Variants: Small, Medium, Large, Full-screen
+
+**Notification Toast:**
+- Success (green), Error (red), Info (blue), Warning (yellow)
+- Slide in from top-right
+- Auto-dismiss after 5 seconds
+- Close button
+
+**Loading Skeleton:**
+- For cards, lists, profiles
+- Shimmer animation
+- Match shape of actual content
+
+**Badge Component:**
+- Variants: Verified, Status (Available, Recruiting, Active, etc.), Role, Game
+- Colors: Green, Blue, Red, Yellow, Gray
+- Sizes: Small, Medium
+
+**Rating Stars Component:**
+- Display stars based on rating
+- Interactive (for giving ratings)
+- Half-star support
+
+**Chart Components:**
+- Line chart, Bar chart, Pie chart, Donut chart
+- Responsive
+- Tooltip on hover
+
+---
+
+### 5.2 Animation Guidelines
+
+**Page Transitions:**
+- Fade in on load (0.3s)
+- Smooth scroll
+
+**Hover Effects:**
+- Cards: Lift (translateY -5px) + glow shadow (0.2s)
+- Buttons: Scale (1.05) + glow intensify (0.2s)
+- Links: Color change + underline slide (0.2s)
+
+**Scroll Animations:**
+- Fade in + slide up when element enters viewport
+- Staggered animation for lists
+
+**Loading States:**
+- Skeleton shimmer animation
+- Spinner for buttons
+- Progress bar for uploads
+
+**Interactive Elements:**
+- Ripple effect on click
+- Smooth color transitions
+
+**Micro-interactions:**
+- Like button: Heart bounce
+- Bookmark button: Star fill animation
+- Notification badge: Pulse
+
+---
+
+## 6. USER FLOWS
+
+### 6.1 Player Registration → Finding Team → Signing Contract
+
+1. User lands on homepage
+2. Clicks "Get Started" → `/register`
+3. Selects "Player" type
+4. Enters email/password OR clicks "Continue with Google"
+5. Redirected to `/onboarding`
+6. Completes profile setup (5 steps)
+7. Lands on `/dashboard`
+8. Sees "Browse Teams" recommendation
+9. Clicks → `/teams`
+10. Applies filters (game, role, location)
+11. Finds a team, clicks "View Profile" → `/teams/[slug]`
+12. Clicks "Apply to Team"
+13. Fills proposal form (role, message)
+14. Sends proposal
+15. Team receives notification
+16. Team reviews player profile
+17. Team accepts proposal
+18. Both receive notification
+19. Team initiates contract → `/contracts/create`
+20. Team fills contract details
+21. Sends for player signature
+22. Player receives notification
+23. Player views contract → `/contracts/[id]`
+24. Player signs digitally
+25. Contract becomes active
+26. Player's profile shows "Currently playing for [Team]"
+
+### 6.2 Team Posting Position → Finding Player → Contract
+
+1. Team leader logs in → `/dashboard`
+2. Clicks "Create Post"
+3. Fills post form (LFP, role, requirements)
+4. Publishes post → visible on `/opportunities`
+5. Players browse posts
+6. Player finds post, clicks "View Details" → `/posts/[id]`
+7. Player clicks "Apply Now"
+8. Sends message/proposal to team
+9. Team receives notification
+10. Team views player profile
+11. Team sends formal proposal
+12. Player accepts
+13. Team creates contract
+14. Player signs
+15. Contract active
+
+### 6.3 User Searching Profiles
+
+1. User on homepage
+2. Uses quick search bar
+3. Selects "Players" tab
+4. Types name or applies filters
+5. Sees search results → `/search?q=...&type=players`
+6. Clicks on a player → `/players/[username]`
+7. Views profile, reads reviews, checks tournaments
+8. Decides to contact
+9. Clicks "Send Message"
+10. Message modal opens
+11. Sends message
+12. Conversation starts in `/messages/[username]`
+
+---
+
+## 7. RESPONSIVE DESIGN BREAKPOINTS
+
+- **Mobile:** 320px - 767px
+- **Tablet:** 768px - 1023px
+- **Desktop:** 1024px - 1439px
+- **Large Desktop:** 1440px+
+
+**Mobile Considerations:**
+- Bottom navigation (floating bar)
+- Hamburger menu
+- Single column layouts
+- Smaller font sizes
+- Touch-friendly button sizes (min 44x44px)
+- Swipeable carousels
+- Collapsible filters
+
+**Tablet:**
+- Two-column layouts where appropriate
+- Hybrid navigation (top + bottom)
+
+**Desktop:**
+- Full sidebars
+- Multi-column grids
+- Hover interactions
+
+---
+
+## 8. PERFORMANCE OPTIMIZATION
+
+- **Image Optimization:** Next.js Image component, WebP format, lazy loading
+- **Code Splitting:** Route-based code splitting with Next.js
+- **Caching:** React Query for data caching, Supabase client-side caching
+- **Bundle Size:** Tree-shaking, dynamic imports
+- **Fonts:** Self-hosted or Google Fonts with font-display: swap
+- **PWA Features:** Service worker for offline caching, manifest file
+- **Database Queries:** Indexed columns, optimized queries, pagination
+- **CDN:** Supabase storage with CDN for media
+- **Lighthouse Score Target:** 90+ on all metrics
+
+---
+
+## 9. SEO STRATEGY
+
+- **Meta Tags:** Dynamic meta titles, descriptions, OG images for each page
+- **Structured Data:** JSON-LD for profiles, teams, posts
+- **Sitemap:** Auto-generated sitemap.xml
+- **Robots.txt:** Properly configured
+- **Canonical URLs:** To avoid duplicate content
+- **Alt Text:** On all images
+- **Semantic HTML:** Proper heading hierarchy
+- **Page Speed:** Optimized loading times
+
+---
+
+## 10. SECURITY MEASURES
+
+- **Authentication:** NextAuth with JWT, secure session management
+- **Password Security:** bcrypt hashing, password strength requirements
+- **Input Validation:** Client-side (Zod) + server-side validation
+- **SQL Injection Prevention:** Parameterized queries via Supabase
+- **XSS Prevention:** Content sanitization, CSP headers
+- **CSRF Protection:** CSRF tokens on forms
+- **Rate Limiting:** API rate limits to prevent abuse
+- **File Upload Security:** File type validation, size limits, malware scanning
+- **HTTPS:** Enforced across the site
+- **Supabase RLS:** Row-level security policies
+- **Environment Variables:** Secure storage of API keys
+
+---
+
+## 11. ACCESSIBILITY (A11Y)
+
+- **WCAG 2.1 AA Compliance:** Target
+- **Keyboard Navigation:** Full support
+- **Screen Reader Support:** Proper ARIA labels
+- **Color Contrast:** Minimum 4.5:1 for text
+- **Focus Indicators:** Visible on all interactive elements
+- **Alt Text:** On all images
+- **Form Labels:** Associated with inputs
+- **Error Announcements:** For screen readers
